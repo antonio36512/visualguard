@@ -6,17 +6,19 @@ interface Props {
   stream: MediaStream | null;
   state: CameraState;
   className?: string;
+  hideVideo?: boolean;
 }
 
-export function CameraPreview({ stream, state, className = "" }: Props) {
+const ACTIVE_STATUSES = new Set(["tracking", "calibrating", "noFaceDetected", "multipleFacesDetected"]);
+
+export function CameraPreview({ stream, state, className = "", hideVideo = false }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     const video = videoRef.current;
     if (!video) return;
 
-    const activeStatuses = new Set(["tracking", "calibrating", "noFaceDetected", "multipleFacesDetected"]);
-    if (stream && activeStatuses.has(state.status)) {
+    if (stream && ACTIVE_STATUSES.has(state.status)) {
       video.srcObject = stream;
       video.play().catch(() => {});
     } else {
@@ -38,7 +40,7 @@ export function CameraPreview({ stream, state, className = "" }: Props) {
         ref={videoRef}
         muted
         playsInline
-        className="h-full w-full object-cover animate-fade-in"
+        className={`h-full w-full object-cover ${hideVideo ? "opacity-0 pointer-events-none" : "animate-fade-in"}`}
       />
     </div>
   );

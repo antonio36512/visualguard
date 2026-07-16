@@ -6,10 +6,13 @@ import { useCalibration } from "../../face-analysis/hooks/useCalibration";
 import { useFatigueEngine } from "../../fatigue-engine/hooks/useFatigueEngine";
 import { useSessionTimer } from "../../fatigue-engine/hooks/useSessionTimer";
 import { useSessionPersistence } from "../../metrics/hooks/useSessionPersistence";
+import { usePictureInPicture } from "../../../hooks/usePictureInPicture";
 import { FATIGUE_CONFIG } from "../../../config/fatigue";
 import type { CameraState } from "../../../types/guards";
 import type { FrameAnalysis } from "../../face-analysis/services/frame-analysis";
 import type { FatigueOutput } from "../../../types/fatigue";
+
+const ACTIVE_STATUSES = new Set(["tracking", "calibrating", "noFaceDetected", "multipleFacesDetected"]);
 
 interface CalibrationContext {
   phase: string;
@@ -38,6 +41,10 @@ export interface CameraContextType {
   sessionMinutes: number;
   forceEvaluate: () => void;
   autoPaused: boolean;
+  isPipSupported: boolean;
+  isPipActive: boolean;
+  enterPip: () => Promise<void>;
+  exitPip: () => Promise<void>;
 }
 
 export const CameraContext = createContext<CameraContextType | null>(null);
@@ -49,6 +56,25 @@ export function CameraProvider({ children }: { children: React.ReactNode }): Rea
   const [autoPaused, setAutoPaused] = useState(false);
   const location = useLocation();
   const isHomePage = location.pathname === "/";
+  const { isPipSupported, isPipActive, enterPip, exitPip, setVideoRef } = usePictureInPicture();
+  const videoPipRef = useRef<HTMLVideoElement | null>(null);
+
+  useEffect(() => {
+    const video = videoPipRef.current;
+    if (!video) return;
+
+    if (stream && ACTIVE_STATUSES.has(state.status)) {
+      video.srcObject = stream;
+      video.play().catch(() => {});
+    } else {
+      video.srcObject = null;
+    }
+  }, [stream, state.status]);
+
+  useEffect(() => {
+    setVideoRef(videoPipRef.current);
+    return () => setVideoRef(null);
+  }, [setVideoRef]);
 
   const { analysis, calibrateNow, getBlinkRate, resetBlinkCount } = useFrameProcessor({
     stream,
@@ -159,7 +185,9 @@ export function CameraProvider({ children }: { children: React.ReactNode }): Rea
       },
       fatigue, currentBlinkRate, currentDistance, currentLuma,
       sessionMinutes, forceEvaluate, autoPaused,
+      isPipSupported, isPipActive, enterPip, exitPip,
     }}>
+      <video ref={videoPipRef} autoPlay playsInline muted className="absolute opacity-0 pointer-events-none -z-10" />
       {children}
     </CameraContext.Provider>
   );

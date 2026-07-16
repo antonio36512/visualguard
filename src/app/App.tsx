@@ -1,7 +1,7 @@
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Header } from "./Header";
-import { CameraPreview, CameraStatus, CameraProvider, useCameraContext } from "../features/webcam";
+import { CameraPreview, CameraStatus, PipPlaceholder, CameraProvider, useCameraContext } from "../features/webcam";
 import { AuthProvider, AuthPage, useAuth } from "../features/auth";
 import { DashboardPage } from "../features/dashboard";
 import { AboutPage } from "../features/about/pages/AboutPage";
@@ -26,12 +26,16 @@ const ACTIVE_BUTTONS = new Set([
   "multipleFacesDetected",
 ]);
 
-function CameraControls({ status, onPause, onResume, onStop, onRetry }: {
+function CameraControls({ status, onPause, onResume, onStop, onRetry, isPipSupported, isPipActive, onEnterPip, onExitPip }: {
   status: string;
   onPause: () => void;
   onResume: () => void;
   onStop: () => void;
   onRetry: () => void;
+  isPipSupported: boolean;
+  isPipActive: boolean;
+  onEnterPip: () => void;
+  onExitPip: () => void;
 }) {
   return (
     <div className="flex flex-wrap gap-2">
@@ -44,6 +48,24 @@ function CameraControls({ status, onPause, onResume, onStop, onRetry }: {
           }>
             Pausar
           </Button>
+          {isPipSupported && !isPipActive && (
+            <Button variant="outline" onClick={onEnterPip} icon={
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h6v6M4 4l6 6M20 4h-6v6M20 4l-6 6M4 20h6v-6M4 20l6-6M20 20h-6v-6M20 20l-6-6" />
+              </svg>
+            }>
+              Modo flotante
+            </Button>
+          )}
+          {isPipActive && (
+            <Button variant="outline" onClick={onExitPip} icon={
+              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M4 4h6v6M4 4l6 6M20 4h-6v6M20 4l-6 6M4 20h6v-6M4 20l6-6M20 20h-6v-6M20 20l-6-6" />
+              </svg>
+            }>
+              Salir flotante
+            </Button>
+          )}
           <Button variant="danger" onClick={onStop} icon={
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -119,11 +141,11 @@ function HomePage(): React.JSX.Element {
     analysis, calibration, retryCalibration,
     fatigue, currentBlinkRate, currentDistance, currentLuma,
     sessionMinutes, autoPaused,
+    isPipSupported, isPipActive, enterPip, exitPip,
   } = useCameraContext();
 
   const isTracking = state.status === "tracking";
   const showCamera = ACTIVE_DISPLAY.has(state.status);
-
   if (state.status === "loading" && !stream) {
     return <HomePageSkeleton />;
   }
@@ -145,17 +167,24 @@ function HomePage(): React.JSX.Element {
       {showCamera ? (
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
           <div className="space-y-4">
-            <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-lg dark:border-slate-700">
-              {isTracking && <LiveIndicator />}
-              <CameraPreview stream={stream} state={state} />
-              {analysis?.landmarks && isTracking && (
-                <LandmarkOverlay
-                  landmarks={analysis.landmarks}
-                  videoWidth={640}
-                  videoHeight={480}
-                />
-              )}
-            </div>
+            {isPipActive ? (
+              <>
+                <PipPlaceholder onExitPip={exitPip} />
+                <CameraPreview stream={stream} state={state} hideVideo />
+              </>
+            ) : (
+              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-lg dark:border-slate-700">
+                {isTracking && <LiveIndicator />}
+                <CameraPreview stream={stream} state={state} />
+                {analysis?.landmarks && isTracking && (
+                  <LandmarkOverlay
+                    landmarks={analysis.landmarks}
+                    videoWidth={640}
+                    videoHeight={480}
+                  />
+                )}
+              </div>
+            )}
 
             <CameraStatus state={state} autoPaused={autoPaused} />
 
@@ -175,6 +204,10 @@ function HomePage(): React.JSX.Element {
               onResume={resume}
               onStop={stop}
               onRetry={start}
+              isPipSupported={isPipSupported}
+              isPipActive={isPipActive}
+              onEnterPip={enterPip}
+              onExitPip={exitPip}
             />
           </div>
 
@@ -198,6 +231,10 @@ function HomePage(): React.JSX.Element {
             onResume={resume}
             onStop={stop}
             onRetry={start}
+            isPipSupported={isPipSupported}
+            isPipActive={isPipActive}
+            onEnterPip={enterPip}
+            onExitPip={exitPip}
           />
         </div>
       )}
