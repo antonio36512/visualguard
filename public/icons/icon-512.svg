@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="80" fill="#0f172a"/>
+  <circle cx="256" cy="240" r="100" fill="none" stroke="#06b6d4" stroke-width="16"/>
+  <circle cx="256" cy="240" r="38" fill="#06b6d4"/>
+  <path d="M120 140 Q256 80 392 140 L368 190 Q256 150 144 190 Z" fill="#06b6d4" opacity="0.25"/>
+  <text x="256" y="420" text-anchor="middle" font-family="system-ui,sans-serif" font-size="36" font-weight="600" fill="#64748b">VisualGuard</text>
+</svg>

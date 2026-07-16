@@ -1,4 +1,4 @@
-import type { FatigueConfig, FatigueInput, FatigueOutput } from "../../../types/fatigue";
+import { MISSING_DATA_SENTINEL, type FatigueConfig, type FatigueInput, type FatigueOutput } from "../../../types/fatigue";
 
 const RULES = {
   lowBlinkRate: "parpadeo_bajo",
@@ -25,9 +25,12 @@ interface SignalEvaluation {
   isLongSession: boolean;
 }
 
-function hasValidInput(input: FatigueInput): boolean {
-  const values = [input.blinkRate, input.estimatedDistance, input.ambientLight, input.sessionMinutes];
-  return values.every((value) => typeof value === "number" && Number.isFinite(value) && value >= 0);
+function isMissing(value: number): boolean {
+  return value === MISSING_DATA_SENTINEL;
+}
+
+function isInvalidNumber(value: unknown): boolean {
+  return typeof value !== "number" || !Number.isFinite(value);
 }
 
 function evaluateSignals(input: FatigueInput, config: FatigueConfig): SignalEvaluation {
@@ -35,8 +38,10 @@ function evaluateSignals(input: FatigueInput, config: FatigueConfig): SignalEval
   const recommendations: string[] = [];
   let score = 0;
   const isLowBlinkRate = input.blinkRate < config.minBlinkRate;
-  const isShortDistance = input.estimatedDistance < config.distanceThresholdCm;
-  const isLowAmbientLight = input.ambientLight < config.minAmbientLightLuma;
+  const hasDistance = !isMissing(input.estimatedDistance);
+  const isShortDistance = hasDistance && input.estimatedDistance < config.distanceThresholdCm;
+  const hasLuma = !isMissing(input.ambientLight);
+  const isLowAmbientLight = hasLuma && input.ambientLight < config.minAmbientLightLuma;
   const isLongSession = input.sessionMinutes > config.criticalSessionMinutes;
 
   if (isLowBlinkRate) {
@@ -66,9 +71,11 @@ function evaluateSignals(input: FatigueInput, config: FatigueConfig): SignalEval
 /**
  * Evalúa métricas agregadas de la sesión con reglas deterministas y sin efectos secundarios.
  * Nunca accede al DOM, React, MediaPipe ni APIs del navegador.
+ *
+ * Los valores -1 se tratan como "dato faltante" y no activan ninguna regla.
  */
 export function evaluateFatigue(input: FatigueInput, config: FatigueConfig): FatigueOutput {
-  if (!hasValidInput(input)) {
+  if (isInvalidNumber(input.blinkRate) || isInvalidNumber(input.sessionMinutes)) {
     return {
       state: "moderado",
       score: 50,

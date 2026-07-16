@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FATIGUE_CONFIG } from "../../../config/fatigue";
-import type { FatigueInput } from "../../../types/fatigue";
+import { MISSING_DATA_SENTINEL, type FatigueInput } from "../../../types/fatigue";
 import { evaluateFatigue } from "./evaluate-fatigue";
 
 const healthyInput: FatigueInput = {
@@ -60,5 +60,43 @@ describe("evaluateFatigue", () => {
 
     expect(nanResult.triggeredRules).toEqual(["datos_invalidos"]);
     expect(missingResult).toMatchObject({ state: "moderado", score: 50 });
+  });
+
+  it("treats estimatedDistance -1 as missing data and does not trigger distancia_corta", () => {
+    const result = evaluateFatigue({ ...healthyInput, estimatedDistance: MISSING_DATA_SENTINEL }, FATIGUE_CONFIG);
+
+    expect(result.state).toBe("optimo");
+    expect(result.score).toBe(0);
+    expect(result.triggeredRules).toEqual([]);
+  });
+
+  it("treats ambientLight -1 as missing data and does not trigger iluminacion_baja", () => {
+    const result = evaluateFatigue({ ...healthyInput, ambientLight: MISSING_DATA_SENTINEL }, FATIGUE_CONFIG);
+
+    expect(result.state).toBe("optimo");
+    expect(result.score).toBe(0);
+    expect(result.triggeredRules).toEqual([]);
+  });
+
+  it("evaluates with only blinkRate and sessionMinutes when distance and luma are -1", () => {
+    const result = evaluateFatigue(
+      { blinkRate: 5, estimatedDistance: MISSING_DATA_SENTINEL, ambientLight: MISSING_DATA_SENTINEL, sessionMinutes: 20 },
+      FATIGUE_CONFIG,
+    );
+
+    expect(result.state).toBe("optimo");
+    expect(result.score).toBe(25);
+    expect(result.triggeredRules).toEqual(["parpadeo_bajo"]);
+  });
+
+  it("does not count missing distance toward moderateVariableCount", () => {
+    const result = evaluateFatigue(
+      { blinkRate: 5, estimatedDistance: MISSING_DATA_SENTINEL, ambientLight: 30, sessionMinutes: 20 },
+      FATIGUE_CONFIG,
+    );
+
+    expect(result.state).toBe("moderado");
+    expect(result.triggeredRules).toEqual(["parpadeo_bajo", "iluminacion_baja"]);
+    expect(result.triggeredRules).not.toContain("distancia_corta");
   });
 });

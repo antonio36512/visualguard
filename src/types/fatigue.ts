@@ -13,6 +13,9 @@ export interface FatigueConfig {
   distanceThresholdCm: number;
   minAmbientLightLuma: number;
   moderateVariableCount: number;
+  earOpenThreshold: number;
+  earClosedThreshold: number;
+  earConsecutiveFrames: number;
   scoreWeights: {
     blinkRate: number;
     distance: number;
@@ -20,6 +23,9 @@ export interface FatigueConfig {
     sessionDuration: number;
   };
 }
+
+/** Valor centinela para datos faltantes en el motor de fatiga (-1). */
+export const MISSING_DATA_SENTINEL = -1;
 
 /** Nivel de riesgo que se presenta en la interfaz. */
 export type FatigueState = "optimo" | "moderado" | "critico";
