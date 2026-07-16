@@ -55,7 +55,7 @@ export function useCamera(options?: UseCameraOptions): UseCameraReturn {
       const mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
       streamRef.current = mediaStream;
       setStream(mediaStream);
-      setState({ status: "tracking" });
+      setState({ status: "calibrating" });
     } catch (err) {
       logError("useCamera.start", err);
 

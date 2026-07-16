@@ -69,26 +69,38 @@ export function useFrameProcessor({ stream, cameraState, isActive = true, onFace
       video.play().catch(() => {});
       videoRef.current = video;
 
-      if (!landmarkerRef.current) {
-        createFaceLandmarker()
-          .then((landmarker) => {
-            landmarkerRef.current = landmarker;
-            startTime.current = performance.now();
-            onFaceStateRef.current({
-              status: distanceEstimator.current.isCalibrated ? "tracking" : "calibrating",
+      const waitForVideoReady = new Promise<void>((resolve) => {
+        if (video.readyState >= 2) {
+          resolve();
+          return;
+        }
+        video.addEventListener("loadeddata", () => resolve(), { once: true });
+      });
+
+      waitForVideoReady.then(() => {
+        if (!videoRef.current) return;
+
+        if (!landmarkerRef.current) {
+          createFaceLandmarker()
+            .then((landmarker) => {
+              landmarkerRef.current = landmarker;
+              startTime.current = performance.now();
+              onFaceStateRef.current({
+                status: distanceEstimator.current.isCalibrated ? "tracking" : "calibrating",
+              });
+              loop(performance.now());
+            })
+            .catch((err) => {
+              logError("useFrameProcessor.init", err);
+              onFaceStateRef.current({ status: "error", message: "No se pudo cargar el modelo facial." });
             });
-            loop(performance.now());
-          })
-          .catch((err) => {
-            logError("useFrameProcessor.init", err);
-            onFaceStateRef.current({ status: "error", message: "No se pudo cargar el modelo facial." });
+        } else {
+          onFaceStateRef.current({
+            status: distanceEstimator.current.isCalibrated ? "tracking" : "calibrating",
           });
-      } else {
-        onFaceStateRef.current({
-          status: distanceEstimator.current.isCalibrated ? "tracking" : "calibrating",
-        });
-        loop(performance.now());
-      }
+          loop(performance.now());
+        }
+      });
     } else if (!isActive && videoRef.current) {
       cancelAnimationFrame(rafId.current);
       videoRef.current.pause();
