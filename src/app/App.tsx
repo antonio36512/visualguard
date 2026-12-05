@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { Header } from "./Header";
@@ -13,7 +14,7 @@ import { Button } from "../components/ui";
 function LiveIndicator() {
   return (
     <span className="absolute left-3 top-3 z-10 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-xs font-medium text-white backdrop-blur-sm">
-      <span className="h-1.5 w-1.5 rounded-full bg-red-500 animate-pulse-soft" />
+      <span className="h-1.5 w-1.5 rounded-full bg-danger-500 animate-pulse-soft" />
       EN VIVO
     </span>
   );
@@ -90,7 +91,7 @@ function CameraControls({ status, onPause, onResume, onStop, onRetry, isPipSuppo
         </>
       )}
       {status === "loading" && (
-        <Button disabled loading>Iniciando…</Button>
+        <Button disabled loading aria-busy="true">Iniciando…</Button>
       )}
       {(status === "permissionDenied" || status === "cameraUnavailable" || status === "error" || status === "stopped") && (
         <Button variant="primary" onClick={onRetry} icon={
@@ -144,6 +145,7 @@ function HomePage(): React.JSX.Element {
     isPipSupported, isPipActive, enterPip, exitPip,
   } = useCameraContext();
 
+  const [showLandmarks, setShowLandmarks] = useState(false);
   const isTracking = state.status === "tracking";
   const showCamera = ACTIVE_DISPLAY.has(state.status);
   if (state.status === "loading" && !stream) {
@@ -151,7 +153,7 @@ function HomePage(): React.JSX.Element {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+    <main id="main-content" className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <div className="mb-8 flex items-start justify-between">
         <div>
           <h1 className="text-4xl font-bold tracking-tight text-slate-950 dark:text-white">
@@ -165,25 +167,21 @@ function HomePage(): React.JSX.Element {
       </div>
 
       {showCamera ? (
-        <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
+        <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
           <div className="space-y-4">
             {isPipActive ? (
-              <>
-                <PipPlaceholder onExitPip={exitPip} />
-                <CameraPreview stream={stream} state={state} hideVideo />
-              </>
+              <PipPlaceholder onExitPip={exitPip} />
             ) : (
-              <div className="relative overflow-hidden rounded-2xl border border-slate-200 bg-black shadow-lg dark:border-slate-700">
+              <CameraPreview stream={stream} state={state}>
                 {isTracking && <LiveIndicator />}
-                <CameraPreview stream={stream} state={state} />
-                {analysis?.landmarks && isTracking && (
+                {showLandmarks && analysis?.landmarks && isTracking && (
                   <LandmarkOverlay
                     landmarks={analysis.landmarks}
                     videoWidth={640}
                     videoHeight={480}
                   />
                 )}
-              </div>
+              </CameraPreview>
             )}
 
             <CameraStatus state={state} autoPaused={autoPaused} />
@@ -209,9 +207,31 @@ function HomePage(): React.JSX.Element {
               onEnterPip={enterPip}
               onExitPip={exitPip}
             />
+            {isTracking && (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-pressed={showLandmarks}
+                aria-label="Puntos de seguimiento facial"
+                onClick={() => setShowLandmarks((value) => !value)}
+                icon={
+                  <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                  </svg>
+                }
+              >
+                {showLandmarks ? "Ocultar puntos" : "Ver puntos de seguimiento"}
+              </Button>
+            )}
           </div>
 
-          <aside className={`space-y-4 lg:sticky lg:top-20 lg:self-start ${!isTracking ? "opacity-50" : ""}`}>
+          <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+            {!isTracking && (
+              <p className="text-xs font-medium uppercase tracking-wider text-slate-400 dark:text-slate-500">
+                Datos en pausa
+              </p>
+            )}
             <MetricPanel
               blinkRate={currentBlinkRate}
               distance={currentDistance}
@@ -269,6 +289,9 @@ export function App(): React.JSX.Element {
         <SyncProvider>
         <CameraProvider>
         <div className="min-h-screen bg-slate-50 transition-colors duration-300 dark:bg-slate-950">
+          <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-slate-900 focus:shadow-md focus:outline-2 focus:outline-offset-2 focus:outline-brand-500 dark:focus:bg-slate-800 dark:focus:text-white">
+            Saltar al contenido
+          </a>
           <Header />
           <Routes>
             <Route path="/" element={<HomePage />} />

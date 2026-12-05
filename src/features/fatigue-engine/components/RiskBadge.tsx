@@ -43,7 +43,7 @@ const CONFIG: Record<FatigueState, { label: string; desc: string; icon: React.JS
 export function RiskBadge({ state }: Props) {
   const c = CONFIG[state];
   return (
-    <div className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 transition-colors duration-300 ${c.container}`}>
+    <div role="status" aria-live="polite" aria-atomic="true" className={`inline-flex items-center gap-2.5 rounded-xl border px-3.5 py-2 transition-colors duration-300 ${c.container}`}>
       <span className={`flex h-6 w-6 items-center justify-center rounded-full text-white ${c.bg}`}>
         {c.icon}
       </span>

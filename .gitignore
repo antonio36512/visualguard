@@ -5,3 +5,23 @@ coverage/
 .env
 .env.*
 !.env.example
+
+# Local tooling
+.archify/
+.impeccable/
+.agents/
+
+# Vercel / PWA dev
+.vercel/
+dev-dist/
+
+# Logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -6,7 +6,7 @@ export const FATIGUE_CONFIG: FatigueConfig = {
   criticalSessionMinutes: 45,
   distanceThresholdCm: 40,
   minAmbientLightLuma: 60,
-  moderateVariableCount: 2,
+  moderateVariableCount: 1,
   earOpenThreshold: 0.25,
   earClosedThreshold: 0.18,
   earConsecutiveFrames: 3,

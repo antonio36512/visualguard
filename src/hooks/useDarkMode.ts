@@ -16,10 +16,13 @@ function getStoredTheme(): Theme | null {
 
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
+  const meta = document.querySelector('meta[name="theme-color"]');
   if (theme === "dark") {
     root.classList.add("dark");
+    meta?.setAttribute("content", "#020617");
   } else {
     root.classList.remove("dark");
+    meta?.setAttribute("content", "#f8fafc");
   }
 }
 

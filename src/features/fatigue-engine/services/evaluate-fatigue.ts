@@ -96,7 +96,7 @@ export function evaluateFatigue(input: FatigueInput, config: FatigueConfig): Fat
   }
 
   return {
-    state: evaluation.triggeredRules.length >= config.moderateVariableCount ? "moderado" : "optimo",
+    state: evaluation.triggeredRules.length >= 1 ? "moderado" : "optimo",
     score: evaluation.score,
     triggeredRules: evaluation.triggeredRules,
     recommendations: evaluation.recommendations

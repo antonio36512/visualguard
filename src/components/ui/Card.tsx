@@ -3,13 +3,14 @@ import type { ReactNode } from "react";
 interface CardProps {
   variant?: "default" | "elevated" | "outlined";
   padding?: "none" | "sm" | "md" | "lg";
+  interactive?: boolean;
   className?: string;
   children: ReactNode;
 }
 
 const VARIANT_CLASSES = {
   default:
-    "border border-slate-200 bg-white shadow-sm hover:shadow-md transition-all duration-200 hover:-translate-y-0.5 dark:border-slate-700 dark:bg-slate-800 dark:hover:shadow-slate-800/50",
+    "border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800",
   elevated:
     "border border-slate-200 bg-white shadow-md dark:border-slate-700 dark:bg-slate-800",
   outlined:
@@ -26,12 +27,14 @@ const PADDING_CLASSES = {
 export function Card({
   variant = "default",
   padding = "md",
+  interactive = false,
   className = "",
   children,
 }: CardProps) {
+  const hover = interactive ? "transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md dark:hover:shadow-slate-800/50" : "transition-shadow duration-200";
   return (
     <div
-      className={`rounded-xl animate-fade-in ${VARIANT_CLASSES[variant]} ${PADDING_CLASSES[padding]} ${className}`}
+      className={`rounded-xl animate-fade-in ${VARIANT_CLASSES[variant]} ${hover} ${PADDING_CLASSES[padding]} ${className}`}
     >
       {children}
     </div>

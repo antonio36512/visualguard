@@ -46,7 +46,7 @@ const PARAMS = [
 
 export function AboutPage(): React.JSX.Element {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
+    <main id="main-content" className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8 animate-fade-in">
       <h1 className="text-3xl font-bold tracking-tight text-slate-950 dark:text-white">
         Cómo funciona VisualGuard
       </h1>

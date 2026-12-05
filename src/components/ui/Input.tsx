@@ -25,11 +25,11 @@ export const Input = forwardRef<HTMLInputElement, Props>(
           id={inputId}
           className={`w-full rounded-lg border px-3 py-2 text-sm transition-colors duration-150
             placeholder:text-slate-400
-            focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500
+            focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500
             disabled:cursor-not-allowed disabled:opacity-50
             ${
               error
-                ? "border-danger-300 focus:ring-danger-500 focus:border-danger-500 dark:border-danger-500"
+                ? "border-danger-300 focus-visible:outline-danger-500 dark:border-danger-500"
                 : "border-slate-300 dark:border-slate-600 dark:bg-slate-800 dark:text-white"
             }
             ${className}`}

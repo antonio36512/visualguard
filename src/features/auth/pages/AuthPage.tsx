@@ -13,7 +13,7 @@ export function AuthPage(): React.JSX.Element {
 
   if (!configured) {
     return (
-      <main className="mx-auto flex min-h-[60vh] max-w-md items-center p-8">
+      <main id="main-content" className="mx-auto flex min-h-[60vh] max-w-md items-center p-8">
         <section className="w-full text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/10">
             <svg className="h-8 w-8 text-brand-600 dark:text-brand-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -54,7 +54,7 @@ export function AuthPage(): React.JSX.Element {
   }
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-md items-center p-8">
+    <main id="main-content" className="mx-auto flex min-h-[60vh] max-w-md items-center p-8">
       <section className="w-full animate-fade-in">
         <div className="mb-8 text-center">
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-50 dark:bg-brand-500/10">
@@ -104,6 +104,7 @@ export function AuthPage(): React.JSX.Element {
           <Button
             type="submit"
             loading={loading}
+            aria-busy={loading}
             className="w-full"
           >
             {mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
@@ -115,7 +116,7 @@ export function AuthPage(): React.JSX.Element {
           <button
             type="button"
             onClick={() => { setMode(mode === "login" ? "register" : "login"); setError(null); setSuccess(false); }}
-            className="font-medium text-brand-700 hover:text-brand-800 dark:text-brand-400 dark:hover:text-brand-300"
+            className="rounded font-medium text-brand-700 hover:text-brand-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-brand-400 dark:hover:text-brand-300"
           >
             {mode === "login" ? "Crear cuenta" : "Iniciar sesión"}
           </button>

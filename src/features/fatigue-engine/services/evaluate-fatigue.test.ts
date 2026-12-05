@@ -33,10 +33,11 @@ describe("evaluateFatigue", () => {
     expect(result.recommendations).toHaveLength(2);
   });
 
-  it("keeps a single signal below the moderate variable count", () => {
+  it("marks a single triggered signal as moderado", () => {
     const result = evaluateFatigue({ ...healthyInput, blinkRate: 9 }, FATIGUE_CONFIG);
 
-    expect(result).toMatchObject({ state: "optimo", score: 25, triggeredRules: ["parpadeo_bajo"] });
+    expect(result).toMatchObject({ state: "moderado", score: 25, triggeredRules: ["parpadeo_bajo"] });
+    expect(result.recommendations).toHaveLength(1);
   });
 
   it("does not trigger signals for exact threshold values", () => {
@@ -84,7 +85,7 @@ describe("evaluateFatigue", () => {
       FATIGUE_CONFIG,
     );
 
-    expect(result.state).toBe("optimo");
+    expect(result.state).toBe("moderado");
     expect(result.score).toBe(25);
     expect(result.triggeredRules).toEqual(["parpadeo_bajo"]);
   });

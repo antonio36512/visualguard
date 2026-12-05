@@ -4,9 +4,9 @@ export function SyncStatus(): React.JSX.Element {
   const { syncState, pending } = useSync();
 
   const configs = {
-    idle: { color: "text-green-500", label: "Sincronizado", showPending: false },
-    syncing: { color: "text-blue-500", label: "Sincronizando…", showPending: true },
-    failed: { color: "text-red-500", label: "Error de sincronización", showPending: true },
+    idle: { color: "text-success-500", label: "Sincronizado", showPending: false },
+    syncing: { color: "text-sky-500", label: "Sincronizando…", showPending: true },
+    failed: { color: "text-danger-500", label: "Error de sincronización", showPending: true },
   } as const;
 
   const cfg = configs[syncState];
@@ -19,7 +19,7 @@ export function SyncStatus(): React.JSX.Element {
       />
       <span>{cfg.label}</span>
       {cfg.showPending && pending > 0 && (
-        <span className="rounded-full bg-white/10 px-1.5 py-0.5 text-[10px]">
+        <span className="rounded-full bg-slate-100 px-1.5 py-0.5 text-xs text-slate-600 dark:bg-white/10 dark:text-slate-300">
           {pending} pendientes
         </span>
       )}

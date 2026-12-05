@@ -7,6 +7,7 @@ interface Props {
 
 interface StatusConfig {
   label: string;
+  hint?: string;
   variant: "danger" | "warning" | "info";
   icon: React.JSX.Element;
 }
@@ -14,6 +15,7 @@ interface StatusConfig {
 const STATUS_CONFIG: Record<string, StatusConfig> = {
   permissionDenied: {
     label: "Permiso de cámara denegado",
+    hint: "Abre el ícono de cámara en la barra del navegador, permite el acceso y vuelve a intentar.",
     variant: "danger",
     icon: (
       <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -23,6 +25,7 @@ const STATUS_CONFIG: Record<string, StatusConfig> = {
   },
   cameraUnavailable: {
     label: "No se encontró ninguna cámara",
+    hint: "Conecta una cámara o comprueba que otra aplicación no la esté usando.",
     variant: "warning",
     icon: (
       <svg className="h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -90,7 +93,7 @@ export function CameraStatus({ state, autoPaused = false }: Props) {
 
   if (autoPaused && state.status === "paused") {
     return (
-      <div role="alert" className={`animate-slide-in-up rounded-xl border px-4 py-3 text-sm font-medium ${VARIANT_CLASSES.warning}`}>
+      <div role="status" aria-live="polite" className={`animate-slide-in-up rounded-xl border px-4 py-3 text-sm font-medium ${VARIANT_CLASSES.warning}`}>
         <div className="flex items-start gap-3">
           <svg className="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -106,7 +109,7 @@ export function CameraStatus({ state, autoPaused = false }: Props) {
 
   if (autoPaused && state.status === "stopped") {
     return (
-      <div role="alert" className={`animate-slide-in-up rounded-xl border px-4 py-3 text-sm font-medium ${VARIANT_CLASSES.info}`}>
+      <div role="status" aria-live="polite" className={`animate-slide-in-up rounded-xl border px-4 py-3 text-sm font-medium ${VARIANT_CLASSES.info}`}>
         <div className="flex items-start gap-3">
           <svg className="mt-0.5 h-5 w-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -123,9 +126,11 @@ export function CameraStatus({ state, autoPaused = false }: Props) {
   const config = STATUS_CONFIG[state.status];
   if (!config) return null;
 
+  const live = config.variant === "info" ? { role: "status" as const, "aria-live": "polite" as const } : { role: "alert" as const };
+
   return (
     <div
-      role="alert"
+      {...live}
       className={`animate-slide-in-up rounded-xl border px-4 py-3 text-sm font-medium ${VARIANT_CLASSES[config.variant]}`}
     >
       <div className="flex items-start gap-3">
@@ -134,8 +139,11 @@ export function CameraStatus({ state, autoPaused = false }: Props) {
         </span>
         <div>
           <p className="font-medium">{config.label}</p>
-          {state.status === "error" && "message" in state && (
-            <p className="mt-0.5 text-danger-600 dark:text-danger-400">{state.message}</p>
+          {config.hint && <p className="mt-0.5 text-xs opacity-80">{config.hint}</p>}
+          {state.status === "error" && (
+            <p className="mt-0.5 text-xs opacity-80">
+              No pudimos iniciar la cámara. Comprueba los permisos del navegador y vuelve a intentar.
+            </p>
           )}
         </div>
       </div>
